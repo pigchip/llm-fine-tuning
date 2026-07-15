@@ -1,0 +1,63 @@
+# =====================================================================
+# SMOKE TEST config - Qwen3-8B QDoRA. NOT for real training.
+# Trains 5 steps on 64 samples to prove the pipeline runs end-to-end.
+# Run: llamafactory-cli train configs/qwen3_smoke.yaml
+# =====================================================================
+
+### model
+model_name_or_path: Qwen/Qwen3-8B
+trust_remote_code: true
+
+### method (QDoRA, same as real config)
+stage: sft
+do_train: true
+finetuning_type: lora
+use_dora: true
+lora_rank: 8
+lora_alpha: 16
+lora_dropout: 0.05
+lora_target: all
+
+### quantization
+quantization_bit: 4
+quantization_method: bnb
+double_quantization: true
+
+### acceleration
+# NOTE: use_unsloth must be FALSE for QDoRA. Unsloth loads a pre-quantized
+# (PTQ) 4-bit checkpoint, and LLaMA-Factory rejects DoRA on PTQ models
+# ("DoRA is not compatible with PTQ-quantized models"). With Unsloth off,
+# LLaMA-Factory does on-the-fly bnb 4-bit quantization, which DoRA supports.
+use_unsloth: false
+
+### dataset (tiny)
+dataset: domain_train
+dataset_dir: configs
+template: qwen
+cutoff_len: 512
+max_samples: 64
+overwrite_cache: true
+preprocessing_num_workers: 4
+
+### output
+output_dir: saves/qwen3-smoke
+logging_steps: 1
+save_steps: 1000
+plot_loss: true
+overwrite_output_dir: true
+report_to: none
+
+### train (tiny - max_steps overrides epochs)
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 1
+learning_rate: 1.0e-4
+max_steps: 5
+num_train_epochs: 1.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.0
+bf16: true
+seed: 42
+gradient_checkpointing: true
+
+### eval (skip for smoke)
+eval_strategy: "no"

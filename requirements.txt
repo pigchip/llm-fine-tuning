@@ -1,0 +1,69 @@
+# =====================================================================
+# QDoRA Fine-Tune & Compare - Python dependencies
+# =====================================================================
+# IMPORTANT (RTX 5090 / Blackwell sm_120):
+#   PyTorch must be a CUDA 12.8+ build. Install it FIRST, separately:
+#
+#     pip install --index-url https://download.pytorch.org/whl/cu128 \
+#         torch torchvision torchaudio
+#
+#   Then install the rest with:  pip install -r requirements.txt
+#   Use Python 3.11 or 3.12 (NOT 3.13/3.14 - the ML stack lags new versions).
+# ---------------------------------------------------------------------
+
+# --- Training stack ---
+# LLaMA-Factory provides the training CLI + QDoRA (DoRA + 4-bit) support.
+llamafactory>=0.9.1
+# Unsloth backend for faster/lower-VRAM training on the 5090.
+unsloth>=2025.1.1
+unsloth_zoo>=2025.1.1
+
+# --- Quantization / PEFT / Transformers core ---
+transformers>=4.48.0
+peft>=0.14.0
+accelerate>=1.2.0
+bitsandbytes>=0.45.0
+datasets>=3.2.0
+trl>=0.13.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+
+# --- ONNX export & CPU inference (Dev Box) ---
+# onnxruntime-genai model builder exports LLMs straight to quantized ONNX
+# (INT4 weights + INT8 compute) for CPU, streaming weights so 8B models fit
+# in RAM (optimum-cli's full-FP32 reload overflows protobuf's 2GB field limit).
+onnxruntime-genai>=0.14.0
+onnx_ir>=0.2.0            # required by the genai model builder
+onnx>=1.17.0
+onnxruntime>=1.20.0
+
+# --- Evaluation / reporting ---
+numpy>=1.26.0
+pandas>=2.2.0
+matplotlib>=3.9.0
+scikit-learn>=1.5.0
+evaluate>=0.4.3
+# SOTA agent-quality metrics + PDF report (scripts/33_report_pdf.py).
+rouge-score>=0.1.2        # ROUGE-1/2/L
+sacrebleu>=2.4.0          # BLEU + chrF
+bert-score>=0.3.13        # semantic BERTScore (optional at runtime)
+fpdf2>=2.7.9              # pure-Python PDF rendering (no system deps)
+
+# --- Web app (Streamlit UI) ---
+# The whole pipeline is driven from the Streamlit multi-page app under app/.
+streamlit>=1.40.0
+
+# --- Data ingestion connectors (app/pages/0_Ingestion.py) ---
+# Imported lazily: the app starts without them, but each is required to
+# ingest that source/format. Install them to use the full ingestion UI.
+scrapy>=2.11.0           # website crawling (scripts/04_scrape_url.py)
+PyMuPDF>=1.24.0          # PDF parsing + preview (import name: fitz)
+python-docx>=1.1.0       # Word .docx
+openpyxl>=3.1.0          # Excel .xlsx
+python-pptx>=1.0.0       # PowerPoint .pptx
+py7zr>=0.22.0            # .7z archive extraction
+langdetect>=1.0.9        # language detection for enrichment
+
+# --- Utilities ---
+pyyaml>=6.0.2
+tqdm>=4.67.0

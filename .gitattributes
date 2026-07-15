@@ -1,0 +1,4 @@
+# Shell scripts must use LF endings - they run under Linux/WSL.
+*.sh text eol=lf
+# Normalize other text files, but let Git decide by default.
+* text=auto

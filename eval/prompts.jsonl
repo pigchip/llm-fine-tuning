@@ -1,0 +1,5 @@
+{"instruction": "Explain the difference between a container and a virtual machine.", "input": "", "output": ""}
+{"instruction": "Write a bash command to list all listening TCP ports.", "input": "", "output": ""}
+{"instruction": "Summarize the root cause from this incident note.", "input": "DB latency spiked after the 3am deploy; connection pool was exhausted.", "output": ""}
+{"instruction": "What is idempotency and why does it matter for REST APIs?", "input": "", "output": ""}
+{"instruction": "Give the steps to safely roll back a bad Kubernetes deployment.", "input": "", "output": ""}

@@ -1,0 +1,74 @@
+# =====================================================================
+# QDoRA training config - Phi-4  (LLaMA-Factory + Unsloth backend)
+# QDoRA = 4-bit NF4 quantization (QLoRA) + DoRA (use_dora: true)
+# Run with:  python scripts/train.py configs/phi4_qdora.yaml
+#            (train.py wraps LLaMA-Factory with the QDoRA bnb compat shim)
+# ---------------------------------------------------------------------
+# NOTE: Core hyperparameters below are kept IDENTICAL to qwen3_qdora.yaml
+#       for a fair comparison. Only model/output/template differ.
+#       Phi-4 (~14B) is larger than Qwen3-8B; if you hit OOM on the 32 GB
+#       5090, lower cutoff_len to 1536 or per_device_train_batch_size to 1
+#       (and raise gradient_accumulation_steps to keep effective batch 16).
+# =====================================================================
+
+### model
+model_name_or_path: microsoft/phi-4
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+use_dora: true                 # DoRA (the "Do" in QDoRA)
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all             # LLaMA-Factory keyword = all linear layers (PEFT "all-linear")
+
+### quantization (the "Q" in QDoRA)
+quantization_bit: 4
+quantization_method: bnb       # bitsandbytes NF4
+double_quantization: true
+
+### acceleration
+# QDoRA requires on-the-fly bnb 4-bit quantization; Unsloth's pre-quantized
+# (PTQ) checkpoints are incompatible with DoRA in LLaMA-Factory, so keep this
+# false. (Trades some speed for QDoRA correctness.)
+use_unsloth: false             # NOT true - see note above
+flash_attn: fa2
+
+### dataset
+dataset: domain_train
+eval_dataset: domain_val
+dataset_dir: configs           # where dataset_info.json lives
+template: phi                  # Phi-4 chat template
+cutoff_len: 2048
+max_samples: 100000
+overwrite_cache: true
+preprocessing_num_workers: 8
+
+### output
+output_dir: saves/phi4-qdora
+logging_steps: 10
+save_steps: 200
+plot_loss: true                # writes trainer loss curve
+overwrite_output_dir: true
+report_to: none
+
+### train (SHARED hyperparameters - keep in sync with qwen3)
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8 # effective batch size 16
+learning_rate: 1.0e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+bf16: true
+seed: 42
+gradient_checkpointing: true
+max_grad_norm: 1.0
+
+### eval
+val_size: 0.0                  # we use an explicit eval_dataset instead
+per_device_eval_batch_size: 2
+eval_strategy: steps
+eval_steps: 200

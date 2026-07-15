@@ -1,0 +1,15 @@
+# Frontend (Streamlit) dependencies - install into the same WSL venv.
+#   pip install -r app/requirements.txt
+# These are additive to the training requirements.txt.
+streamlit>=1.40.0
+pymupdf>=1.24.0        # PDF -> page images for the viewer + PDF ingestion parser
+scrapy>=2.11.0        # website ingestion connector
+# --- ingestion platform (enterprise code + docs ingestion) ---
+GitPython>=3.1.40     # git repository connector
+py7zr>=0.21.0         # 7z archive extraction (zip/tar handled by stdlib)
+python-docx>=1.1.0    # DOCX parser
+openpyxl>=3.1.0       # XLSX parser
+python-pptx>=0.6.23   # PPTX parser
+langdetect>=1.0.9     # language detection during enrichment
+# Coming-soon connectors (playwright, whisper, azure-devops, tree-sitter) are
+# intentionally not installed yet - those tabs are disabled stubs.

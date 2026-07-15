@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Editor / tooling backups & temp
+*.bak
+*.tmp
+*.swp
+.agent_tmp/
+.agent-tmp/
+
+# Unsloth auto-generated compiled trainers
+unsloth_compiled_cache/
+
+# Data (keep structure, ignore contents)
+data/raw/*
+data/processed/*
+data/ingest/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Model artifacts & checkpoints
+saves/
+outputs/
+models/
+*.safetensors
+*.bin
+*.gguf
+*.onnx
+*.onnx_data
+merged/
+adapters/
+# ONNX export dirs contain large weights + tokenizer files; keep structure only
+onnx/*
+!onnx/.gitkeep
+
+# Eval outputs
+eval/results/*
+!eval/results/.gitkeep
+eval/generated/*
+!eval/generated/.gitkeep
+
+# Logs & misc
+*.log
+logs/
+wandb/
+.DS_Store
+
+# Frontend: stored reports & job logs (keep structure)
+reports/archive/*
+!reports/archive/.gitkeep
+reports/index.json
+
+# Secrets
+.env
+*.token
