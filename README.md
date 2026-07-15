@@ -50,6 +50,14 @@ bash scripts/40_export_onnx.sh merged/qwen3-8b onnx/qwen3-8b
 python scripts/34_eval_onnx.py --onnx onnx/qwen3-8b --tag qwen3-onnx --gen-limit 20
 python scripts/32_judge.py --model qwen3:eval/results/qwen3_scored.jsonl \
                            --model qwen3-onnx:eval/results/qwen3-onnx_scored.jsonl
+
+# 7. (optional) Measure answer quality on the ingestion knowledge the model was
+#    trained on: generate fresh held-out questions, evaluate, then grade the
+#    answers against the gold answers (reference-graded judge).
+python scripts/36_gen_eval_questions.py --source-type files --slug README --num 8
+python scripts/34_eval_onnx.py --onnx onnx/qwen3-8b --tag qwen3-onnx \
+                               --val eval/generated/README_eval.jsonl --gen-limit 8
+python scripts/35_judge_reference.py --tag qwen3-onnx --limit 8
 ```
 
 ## Quick start (Dev Box: CPU-only inference)
@@ -157,7 +165,7 @@ structure, and maintenance - is in **[docs/HANDBOOK.md](docs/HANDBOOK.md)**.
 | `configs/` | QDoRA YAML configs + `dataset_info.json` |
 | `ingest/` | enterprise ingestion package: connectors, parsers, normalization, enrichment, registry |
 | `data/` | raw drop-in, processed Alpaca JSONL, and git-ignored `data/ingest/*` runs |
-| `scripts/` | numbered pipeline steps (setup ? data ? ingest ? train ? merge ? eval ? judge ? report ? export), including `05_ingest.py` |
+| `scripts/` | numbered pipeline steps (setup -> data -> ingest -> train -> merge -> eval -> judge -> report -> export), including `05_ingest.py` |
 | `sdk/` | `inference.py` (`OnnxLLM`) + example |
 | `eval/` | qualitative prompts + metrics, judge results, and `comparison_report.pdf` |
 | `docs/` | `HANDBOOK.md` |
